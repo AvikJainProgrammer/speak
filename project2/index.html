@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sadhana Pro</title>
+    <style>
+        :root { --primary: #534AB7; --bg: #f5f4f0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; width: 90%; max-width: 400px; padding: 2rem; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; border: 2px solid transparent; transition: 0.3s; }
+        .script { font-size: 3rem; color: var(--primary); margin: 0.5rem 0; }
+        .roman { font-size: 1.1rem; color: #666; margin-bottom: 2rem; }
+        .progress-container { height: 8px; background: #eee; border-radius: 4px; margin: 20px 0; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: 0.5s; }
+        .mic-btn { width: 70px; height: 70px; border-radius: 50%; border: none; background: #eee; cursor: pointer; transition: 0.3s; }
+        .mic-btn.active { background: var(--primary); transform: scale(1.1); box-shadow: 0 0 20px rgba(83,74,183,0.4); }
+        .mic-btn svg { fill: #999; width: 30px; }
+        .mic-btn.active svg { fill: white; }
+        .info { font-size: 0.9rem; color: #aaa; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="mainCard">
+    <div class="info" id="repInfo">0 / 0</div>
+    <div class="script" id="script">ॐ</div>
+    <div class="roman" id="roman">Starting Sadhana...</div>
+    
+    <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+    
+    <button class="mic-btn" id="mic" onclick="toggleListen()">
+        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+    </button>
+    
+    <div class="info" id="status">Tap to start</div>
+</div>
+
+<script type="module">
+    import { startApp } from './logic.js';
+
+    const card = document.getElementById('mainCard');
+
+    startApp({
+        onUIUpdate: (data) => {
+            document.getElementById('script').innerText = data.script;
+            document.getElementById('roman').innerText = data.roman;
+            document.getElementById('repInfo').innerText = data.repInfo;
+            document.getElementById('bar').style.width = data.progress + '%';
+        },
+        onStatus: (active) => {
+            document.getElementById('mic').classList.toggle('active', active);
+            document.getElementById('status').innerText = active ? "Listening..." : "Paused";
+        },
+        onFeedback: (type, text) => {
+            document.getElementById('status').innerText = `Heard: "${text}"`;
+            card.style.borderColor = (type === 'match') ? '#4CAF50' : '#FF5252';
+            setTimeout(() => card.style.borderColor = 'transparent', 1000);
+        },
+        onComplete: () => {
+            alert("Sadhana sequence complete!");
+            location.reload();
+        }
+    });
+</script>
+</body>
+</html>

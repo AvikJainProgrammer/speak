@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sadhana Automator</title>
+<style>
+  body { font-family: sans-serif; background: #f5f4f0; display: flex; justify-content: center; padding: 2rem; color: #1a1a1a; }
+  .card { background: #fff; border-radius: 16px; padding: 2rem; width: 100%; max-width: 400px; text-align: center; border: 1px solid #ddd; }
+  .script { font-size: 32px; margin-bottom: 0.5rem; color: #534AB7; }
+  .roman { font-size: 16px; color: #666; margin-bottom: 2rem; min-height: 24px; }
+  .big-count { font-size: 80px; font-weight: bold; margin: 1rem 0; line-height: 1; }
+  .label { font-size: 14px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+  .bar-bg { height: 6px; background: #eee; border-radius: 10px; margin: 1.5rem 0; overflow: hidden; }
+  .bar-fill { height: 100%; background: #7F77DD; transition: width 0.3s; }
+  .mic-btn { width: 80px; height: 80px; border-radius: 50%; border: none; background: #EEEDFE; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0 auto; transition: 0.2s; }
+  .mic-btn.active { background: #534AB7; transform: scale(1.1); }
+  .mic-btn svg { fill: #534AB7; width: 30px; }
+  .mic-btn.active svg { fill: #fff; }
+  .heard { font-size: 12px; color: #ccc; margin-top: 1rem; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="label">Current Mantra</div>
+  <div class="script" id="script">---</div>
+  <div class="roman" id="roman">Loading...</div>
+  
+  <div class="big-count" id="count">0</div>
+  <div class="label" id="repLabel">0 / 0 Reps</div>
+  
+  <div class="bar-bg"><div class="bar-fill" id="fill" style="width: 0%"></div></div>
+  
+  <button class="mic-btn" id="mic" onclick="toggleListen()">
+    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+  </button>
+  
+  <div class="heard" id="heard">Ready to start...</div>
+</div>
+
+<script type="module">
+  import { startApp } from './logic.js';
+
+  startApp({
+    onUIUpdate: (d) => {
+      document.getElementById('script').innerText = d.script;
+      document.getElementById('roman').innerText = d.roman;
+      document.getElementById('count').innerText = d.count;
+      document.getElementById('repLabel').innerText = `${d.count} / ${d.totalReps} steps`;
+      document.getElementById('fill').style.width = d.overallProgress + '%';
+    },
+    onStatusChange: (isActive) => {
+      document.getElementById('mic').classList.toggle('active', isActive);
+      document.getElementById('heard').innerText = isActive ? "Listening..." : "Paused";
+    },
+    onFeedback: (type, text) => {
+      document.getElementById('heard').innerText = `"${text}"`;
+      const card = document.querySelector('.card');
+      card.style.borderColor = (type === 'match') ? '#1D9E75' : '#E24B4A';
+      setTimeout(() => card.style.borderColor = '#ddd', 600);
+    },
+    onComplete: () => {
+      alert("Sadhana Complete!");
+      location.reload();
+    }
+  });
+</script>
+
+</body>
+</html>

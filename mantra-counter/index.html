@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mantra Counter</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <h1>Mantra Counter</h1>
+
+  <div id="noSupportMsg" class="no-support" style="display:none;">
+    Speech recognition is not supported in this browser.<br>
+    Please open this file in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.
+  </div>
+
+  <div id="appBody">
+
+    <!-- ── Mantra selector ── -->
+    <div class="row">
+      <select id="mantraSelect"></select>
+      <button onclick="resetCount()">Reset</button>
+    </div>
+    <div class="row">
+      <input type="text" id="customText" placeholder="Add custom mantra (e.g. Om Shanti)" />
+      <button onclick="addCustom()">Add</button>
+    </div>
+
+    <!-- ── Counter card ── -->
+    <div class="card" id="counterSection">
+      <div class="mantra-script" id="displayScript">ॐ</div>
+      <div class="mantra-roman"  id="displayRoman">Say it aloud, then tap the mic</div>
+      <div class="count-big"     id="countDisplay">0</div>
+      <div class="mala-label"    id="malaLabel">0 / 108 beads</div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+
+      <div class="mic-btn" id="micBtn" onclick="toggleListen()">
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+          <path id="micIcon" fill="#534AB7"
+            d="M14 2a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zm-6.5 9a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22h2a1 1 0 1 1 0 2h-6a1 1 0 1 1 0-2h2v-2.57A7.5 7.5 0 0 1 6.5 12a1 1 0 0 1 1-1z"/>
+        </svg>
+      </div>
+
+      <div class="status-text"    id="statusText">Tap the mic to start listening</div>
+      <div class="heard-text"     id="heardText">&nbsp;</div>
+      <div class="feedback-badge idle" id="feedbackBadge">&nbsp;</div>
+    </div>
+
+    <!-- ── Routine progress (shown only when a routine is running) ── -->
+    <div class="routine-progress-wrap" id="routineProgressWrap">
+      <div class="rp-label" id="routineProgressLabel"></div>
+      <div class="rp-bar-bg"><div class="rp-bar-fill" id="routineProgressBar" style="width:0%"></div></div>
+      <div style="margin-top:8px;">
+        <button onclick="stopRoutine()" style="font-size:12px;padding:4px 12px;">Stop routine</button>
+      </div>
+    </div>
+
+    <!-- ── Stats ── -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="statCount">0</div><div class="stat-lbl">Count</div></div>
+      <div class="stat-card"><div class="stat-val" id="statMailas">0</div><div class="stat-lbl" id="lblMalas">Malas (108)</div></div>
+      <div class="stat-card"><div class="stat-val" id="statMissed">0</div><div class="stat-lbl">Not matched</div></div>
+    </div>
+
+    <!-- ── Session log ── -->
+    <div class="log-title">Session log</div>
+    <ul class="log-list" id="logList">
+      <li style="color:#aaa;font-size:13px;border:none;">No sessions yet</li>
+    </ul>
+
+    <br>
+
+    <!-- ── Routine builder ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🕉</span> Build a routine
+      </div>
+
+      <p style="font-size:13px;color:#777;margin-bottom:1rem;">
+        Chain multiple mantras together. Each step runs automatically when the previous is complete.
+      </p>
+
+      <div id="routineSteps">
+        <!-- Steps added dynamically -->
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:1rem;">
+        <button onclick="addRoutineStep()">+ Add step</button>
+      </div>
+
+      <div class="row">
+        <input type="text" id="routineName" placeholder="Routine name (e.g. Morning Puja)" />
+        <button onclick="saveCurrentRoutine()">Save</button>
+      </div>
+    </div>
+
+    <!-- ── Saved routines ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">📿</span> Saved routines
+      </div>
+      <div id="savedRoutinesList">
+        <p style="font-size:13px;color:#aaa;">No saved routines yet.</p>
+      </div>
+    </div>
+
+  </div><!-- #appBody -->
+</div><!-- .wrap -->
+
+<!-- Load order matters: data → matching → routine → app -->
+<script src="data/mantras.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/routine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mantra Counter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: #1a1a1a;
+  }
+  .wrap { width: 100%; max-width: 480px; }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 1.25rem; color: #1a1a1a; }
+
+  .row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+  select, input, button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 0.5px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1a;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input:focus { border-color: #7F77DD; }
+  select { flex: 1; }
+  input { flex: 1; }
+  button {
+    background: #fff;
+    white-space: nowrap;
+    border-color: #bbb;
+  }
+  button:hover { background: #f0f0f0; }
+  button:active { transform: scale(0.97); }
+
+  .card {
+    background: #fff;
+    border: 0.5px solid #ddd;
+    border-radius: 14px;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .mantra-script { font-size: 28px; font-weight: 500; margin-bottom: 4px; }
+  .mantra-roman { font-size: 13px; color: #777; margin-bottom: 1.5rem; }
+  .count-big { font-size: 76px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+  .mala-label { font-size: 13px; color: #888; margin-bottom: 0.75rem; }
+  .bar-bg { height: 5px; background: #eee; border-radius: 3px; margin-bottom: 1.5rem; overflow: hidden; }
+  .bar-fill { height: 5px; border-radius: 3px; background: #7F77DD; transition: width 0.25s; }
+
+  .mic-btn {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    border: 2px solid #AFA9EC;
+    background: #EEEDFE;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .mic-btn:hover { background: #dddcfc; }
+  .mic-btn.listening { background: #534AB7; border-color: #3C3489; }
+  .mic-btn.listening svg path { fill: #fff; }
+  .mic-btn.match { background: #d4f5e6; border-color: #1D9E75; }
+  .mic-btn.nomatch { background: #fde8e8; border-color: #E24B4A; }
+
+  .status-text { font-size: 14px; color: #666; min-height: 20px; margin-bottom: 4px; }
+  .heard-text { font-size: 13px; color: #aaa; min-height: 18px; font-style: italic; margin-bottom: 0.75rem; }
+  .feedback-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    min-height: 28px; min-width: 60px;
+    transition: all 0.2s;
+  }
+  .feedback-badge.match { background: #d4f5e6; color: #085041; }
+  .feedback-badge.nomatch { background: #fde8e8; color: #791F1F; }
+  .feedback-badge.idle { background: transparent; color: transparent; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .stat-card { background: #f0efe9; border-radius: 8px; padding: 0.75rem; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 500; }
+  .stat-lbl { font-size: 11px; color: #888; margin-top: 2px; }
+
+  .log-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 6px; }
+  .log-list { list-style: none; }
+  .log-list li {
+    font-size: 13px; padding: 5px 0;
+    border-bottom: 0.5px solid #eee;
+    color: #888; display: flex; justify-content: space-between;
+  }
+  .log-list li:last-child { border-bottom: none; }
+  .log-list .lname { color: #1a1a1a; font-weight: 500; }
+
+  .no-support {
+    background: #fff8e1; color: #7a5c00;
+    border-radius: 8px; padding: 1rem;
+    font-size: 14px; text-align: center;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+  .mala-complete {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #534AB7; color: #fff;
+    padding: 10px 24px; border-radius: 24px;
+    font-size: 14px; font-weight: 500;
+    z-index: 999;
+    animation: fadeInOut 2s forwards;
+  }
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mantra Counter</h1>
+
+  <div id="noSupportMsg" class="no-support" style="display:none;">
+    Speech recognition is not supported in this browser.<br>
+    Please open this file in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.
+  </div>
+
+  <div id="appBody">
+    <div class="row">
+      <select id="mantraSelect"></select>
+      <button onclick="resetCount()">Reset</button>
+    </div>
+    <div class="row">
+      <input type="text" id="customText" placeholder="Add custom mantra (e.g. Om Shanti)" />
+      <button onclick="addCustom()">Add</button>
+    </div>
+
+    <div class="card">
+      <div class="mantra-script" id="displayScript">ॐ</div>
+      <div class="mantra-roman" id="displayRoman">Say it aloud, then tap the mic</div>
+      <div class="count-big" id="countDisplay">0</div>
+      <div class="mala-label" id="malaLabel">0 / 108 beads</div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+
+      <div class="mic-btn" id="micBtn" onclick="toggleListen()">
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+          <path id="micIcon" fill="#534AB7"
+            d="M14 2a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zm-6.5 9a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22h2a1 1 0 1 1 0 2h-6a1 1 0 1 1 0-2h2v-2.57A7.5 7.5 0 0 1 6.5 12a1 1 0 0 1 1-1z"/>
+        </svg>
+      </div>
+
+      <div class="status-text" id="statusText">Tap the mic to start listening</div>
+      <div class="heard-text" id="heardText">&nbsp;</div>
+      <div class="feedback-badge idle" id="feedbackBadge">&nbsp;</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="statCount">0</div><div class="stat-lbl">Count</div></div>
+      <div class="stat-card"><div class="stat-val" id="statMailas">0</div><div class="stat-lbl">Malas (108)</div></div>
+      <div class="stat-card"><div class="stat-val" id="statMissed">0</div><div class="stat-lbl">Not matched</div></div>
+    </div>
+
+    <div class="log-title">Session log</div>
+    <ul class="log-list" id="logList">
+      <li style="color:#aaa;font-size:13px;border:none;">No sessions yet</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const MANTRAS = [
+  { script:"ॐ", roman:"Aum / Om", keywords:["om","aum"] },
+  { script:"राम", roman:"Ram", keywords:["ram","rama","raam"] },
+  { script:"ॐ नमः शिवाय", roman:"Om Namah Shivaya", keywords:["om namah shivaya","om nama shivaya","aum namah shivaya","namah shivaya","nama shivaya","om namaha shivaya"] },
+  { script:"ॐ क्रीं कालिकायै नमः", roman:"Aum Kreem Kali Kaye Namaha", keywords:["aum kreem kali kaye namaha","om kreem kalikaye namaha", "i'm cream collie kay number ha", "om cream kali kay"] },
+  { script:"हरे कृष्ण", roman:"Hare Krishna", keywords:["hare krishna","hari krishna","hare krsna"] },
+  { script:"ॐ गं गणपतये नमः", roman:"Om Gam Ganapataye Namaha", keywords:["om gam ganapataye namaha","ganapataye namaha","gam ganapataye"] },
+  { script:"ॐ मणि पद्मे हूँ", roman:"Om Mani Padme Hum", keywords:["om mani padme hum","mani padme hum","om mani padme hung"] },
+  { script:"सो हम्", roman:"So Ham", keywords:["so ham","so hum","soham"] },
+  { script:"ॐ शान्तिः", roman:"Om Shanti", keywords:["om shanti","aum shanti","om shantih"] },
+];
+
+let mantras = JSON.parse(JSON.stringify(MANTRAS));
+let sel = 0, count = 0, missed = 0, listening = false;
+let recognition = null, feedbackTimer = null, log = [];
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  document.getElementById('noSupportMsg').style.display = 'block';
+  document.getElementById('appBody').style.display = 'none';
+}
+
+// Calculates the number of edits needed to turn string A into string B
+function levenshtein(a, b) {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  const matrix = [];
+  for (let i = 0; i <= b.length; i++) { matrix[i] = [i]; }
+  for (let j = 0; j <= a.length; j++) { matrix[0][j] = j; }
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // substitution
+          matrix[i][j - 1] + 1,     // insertion
+          matrix[i - 1][j] + 1      // deletion
+        );
+      }
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+// Returns a similarity percentage between 0.0 and 1.0
+function getSimilarity(heard, target) {
+  const distance = levenshtein(heard, target);
+  const maxLength = Math.max(heard.length, target.length);
+  if (maxLength === 0) return 1.0;
+  return (maxLength - distance) / maxLength;
+}
+
+function buildSelect() {
+  const s = document.getElementById('mantraSelect');
+  s.innerHTML = '';
+  mantras.forEach((m, i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = m.roman;
+    if (i === sel) o.selected = true;
+    s.appendChild(o);
+  });
+}
+
+function updateUI() {
+  const m = mantras[sel];
+  document.getElementById('displayScript').textContent = m.script;
+  document.getElementById('displayRoman').textContent = 'Say: "' + m.roman + '"';
+  document.getElementById('countDisplay').textContent = count;
+  const beads = count % 108;
+  document.getElementById('malaLabel').textContent = beads + ' / 108 beads';
+  document.getElementById('barFill').style.width = ((beads / 108) * 100) + '%';
+  document.getElementById('statCount').textContent = count;
+  document.getElementById('statMailas').textContent = Math.floor(count / 108);
+  document.getElementById('statMissed').textContent = missed;
+}
+
+function toggleListen() {
+  if (!SR) return;
+  listening ? stopListening() : startListening();
+}
+
+function startListening() {
+  recognition = new SR();
+  recognition.lang = 'en-IN';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 5;
+
+  recognition.onstart = () => {
+    listening = true;
+    document.getElementById('micBtn').className = 'mic-btn listening';
+    document.getElementById('statusText').textContent = 'Listening... speak your mantra';
+  };
+
+  recognition.onresult = (e) => {
+    let finalText = '';
+    let interimText = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        for (let a = 0; a < e.results[i].length; a++) {
+          finalText += e.results[i][a].transcript.trim().toLowerCase() + ' ';
+        }
+      } else {
+        interimText = e.results[i][0].transcript.trim().toLowerCase();
+      }
+    }
+    if (interimText) document.getElementById('heardText').textContent = '"' + interimText + '"';
+    if (finalText.trim()) checkMantra(finalText.trim());
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      document.getElementById('statusText').textContent = 'Microphone access denied. Allow mic in browser settings.';
+      stopListening();
+    } else if (e.error === 'network') {
+      document.getElementById('statusText').textContent = 'Network error — check your internet connection.';
+    } else if (e.error !== 'no-speech') {
+      document.getElementById('statusText').textContent = 'Error: ' + e.error;
+    }
+  };
+
+  recognition.onend = () => { if (listening) recognition.start(); };
+  recognition.start();
+}
+
+function stopListening() {
+  listening = false;
+  if (recognition) { recognition.onend = null; recognition.stop(); recognition = null; }
+  document.getElementById('micBtn').className = 'mic-btn';
+  document.getElementById('statusText').textContent = 'Tap the mic to start listening';
+  document.getElementById('heardText').innerHTML = '&nbsp;';
+}
+
+function checkMantra(text) {
+  document.getElementById('heardText').textContent = '"' + text + '"';
+  
+  // Clean the text: remove punctuation and extra spaces for cleaner matching
+  const cleanText = text.replace(/[^\w\s]|_/g, "").replace(/\s+/g, " ").trim();
+  
+  // Define how accurate the pronunciation needs to be (0.70 = 70% similar)
+  const threshold = 0.70; 
+  let matched = false;
+
+  // Check against all keywords for the selected mantra
+  for (let kw of mantras[sel].keywords) {
+    let similarity = getSimilarity(cleanText, kw);
+    
+    // If it's a 70%+ phonetic match, OR if the exact string is inside a longer sentence
+    if (similarity >= threshold || cleanText.includes(kw)) {
+      matched = true;
+      break;
+    }
+  }
+
+  if (matched) {
+    count++;
+    document.getElementById('micBtn').className = 'mic-btn match';
+    showFeedback('match', 'Correct');
+    if (count % 108 === 0 && count > 0) showMalaComplete();
+  } else {
+    missed++;
+    document.getElementById('micBtn').className = 'mic-btn nomatch';
+    showFeedback('nomatch', 'Not matched — try again');
+  }
+  
+  updateUI();
+  
+  setTimeout(() => {
+    document.getElementById('micBtn').className = listening ? 'mic-btn listening' : 'mic-btn';
+  }, 700);
+}
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBadge');
+  el.className = 'feedback-badge ' + type;
+  el.textContent = msg;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    el.className = 'feedback-badge idle';
+    el.textContent = '\u00a0';
+  }, 2000);
+}
+
+function showMalaComplete() {
+  const d = document.createElement('div');
+  d.className = 'mala-complete';
+  d.textContent = 'Mala complete — 108 ' + mantras[sel].roman + '!';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2200);
+}
+
+function resetCount() {
+  if (count > 0) addLog(mantras[sel].roman + ' — ' + count + ' counts, ' + Math.floor(count/108) + ' mala(s)');
+  count = 0; missed = 0;
+  updateUI();
+}
+
+function addCustom() {
+  const val = document.getElementById('customText').value.trim();
+  if (!val) return;
+  mantras.push({ script: val, roman: val, keywords: [val.toLowerCase()] });
+  sel = mantras.length - 1;
+  count = 0; missed = 0;
+  buildSelect();
+  document.getElementById('mantraSelect').value = sel;
+  updateUI();
+  document.getElementById('customText').value = '';
+}
+
+function addLog(msg) {
+  const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  log.unshift({ msg, time: t });
+  const ul = document.getElementById('logList');
+  ul.innerHTML = log.slice(0,8).map(l =>
+    `<li><span class="lname">${l.msg}</span><span>${l.time}</span></li>`
+  ).join('');
+}
+
+document.getElementById('mantraSelect').addEventListener('change', function() {
+  sel = parseInt(this.value); count = 0; missed = 0; updateUI();
+});
+
+buildSelect();
+updateUI();
+</script>
+</body>
+</html>

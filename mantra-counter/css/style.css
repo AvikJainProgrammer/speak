@@ -1,0 +1,169 @@
+/* ─── Reset & base ───────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f5f4f0;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+  color: #1a1a1a;
+}
+.wrap { width: 100%; max-width: 500px; }
+h1  { font-size: 20px; font-weight: 500; margin-bottom: 1.25rem; }
+h2  { font-size: 15px; font-weight: 500; margin-bottom: 0.75rem; color: #444; }
+
+/* ─── Form elements ──────────────────────────── */
+select, input, button, textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+select:focus, input:focus { border-color: #7F77DD; }
+button { border-color: #bbb; white-space: nowrap; }
+button:hover  { background: #f0f0f0; }
+button:active { transform: scale(0.97); }
+.row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+.row select, .row input { flex: 1; }
+
+/* ─── Card ───────────────────────────────────── */
+.card {
+  background: #fff;
+  border: 0.5px solid #ddd;
+  border-radius: 14px;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+/* ─── Counter display ────────────────────────── */
+.mantra-script { font-size: 26px; font-weight: 500; margin-bottom: 4px; line-height: 1.3; }
+.mantra-roman  { font-size: 14px; color: #555; margin-bottom: 1.5rem; font-weight: 500; }
+.count-big     { font-size: 76px; font-weight: 500; line-height: 1; margin-bottom: 4px; }
+.mala-label    { font-size: 13px; color: #888; margin-bottom: 0.75rem; }
+.bar-bg        { height: 5px; background: #eee; border-radius: 3px; margin-bottom: 1.5rem; overflow: hidden; }
+.bar-fill      { height: 5px; border-radius: 3px; background: #7F77DD; transition: width 0.25s; }
+
+/* ─── Mic button ─────────────────────────────── */
+.mic-btn {
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  border: 2px solid #AFA9EC;
+  background: #EEEDFE;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1rem;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s;
+}
+.mic-btn:hover              { background: #dddcfc; }
+.mic-btn.listening          { background: #534AB7; border-color: #3C3489; }
+.mic-btn.listening svg path { fill: #fff; }
+.mic-btn.match              { background: #d4f5e6; border-color: #1D9E75; }
+.mic-btn.nomatch            { background: #fde8e8; border-color: #E24B4A; }
+
+/* ─── Status & feedback ──────────────────────── */
+.status-text    { font-size: 14px; color: #666; min-height: 20px; margin-bottom: 4px; }
+.heard-text     { font-size: 13px; color: #aaa; min-height: 18px; font-style: italic; margin-bottom: 0.75rem; }
+.feedback-badge {
+  display: inline-block;
+  padding: 4px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 500;
+  min-height: 28px; min-width: 60px;
+  transition: all 0.2s;
+}
+.feedback-badge.match   { background: #d4f5e6; color: #085041; }
+.feedback-badge.nomatch { background: #fde8e8; color: #791F1F; }
+.feedback-badge.idle    { background: transparent; color: transparent; }
+
+/* ─── Stats grid ─────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.stat-card { background: #f0efe9; border-radius: 8px; padding: 0.75rem; text-align: center; }
+.stat-val  { font-size: 22px; font-weight: 500; }
+.stat-lbl  { font-size: 11px; color: #888; margin-top: 2px; }
+
+/* ─── Session log ────────────────────────────── */
+.log-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 6px; }
+.log-list  { list-style: none; }
+.log-list li {
+  font-size: 13px; padding: 5px 0;
+  border-bottom: 0.5px solid #eee;
+  color: #888;
+  display: flex; justify-content: space-between;
+}
+.log-list li:last-child { border-bottom: none; }
+.log-list .lname { color: #1a1a1a; font-weight: 500; }
+
+/* ─── Section divider ────────────────────────── */
+.section {
+  background: #fff;
+  border: 0.5px solid #ddd;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-size: 15px; font-weight: 500;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title .icon { font-size: 16px; }
+
+/* ─── Routine builder ────────────────────────── */
+.routine-step-row {
+  display: flex; gap: 8px; align-items: center;
+  margin-bottom: 8px;
+}
+.routine-step-row select { flex: 1; }
+.routine-step-row input  { width: 70px; flex: none; }
+
+.routine-progress-wrap {
+  background: #f0efe9;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+.routine-progress-wrap.active { display: block; }
+.rp-label { font-size: 13px; color: #555; margin-bottom: 6px; }
+.rp-bar-bg { height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; }
+.rp-bar-fill { height: 6px; border-radius: 3px; background: #534AB7; transition: width 0.4s; }
+
+/* ─── Saved routines ─────────────────────────── */
+.saved-routine-row {
+  border-bottom: 0.5px solid #eee;
+  padding: 8px 0;
+}
+.saved-routine-row:last-child { border-bottom: none; }
+.sr-name  { font-size: 14px; font-weight: 500; display: block; margin-bottom: 2px; }
+.sr-steps { font-size: 12px; color: #888; display: block; margin-bottom: 6px; line-height: 1.5; }
+.sr-btns  { display: flex; gap: 6px; }
+.sr-btns button { font-size: 12px; padding: 4px 12px; }
+
+/* ─── Alerts & misc ──────────────────────────── */
+.no-support {
+  background: #fff8e1; color: #7a5c00;
+  border-radius: 8px; padding: 1rem;
+  font-size: 14px; text-align: center;
+  margin-bottom: 1rem; line-height: 1.6;
+}
+
+/* ─── Toast animation ────────────────────────── */
+@keyframes fadeInOut {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75%  { opacity: 1; }
+  100% { opacity: 0; }
+}
